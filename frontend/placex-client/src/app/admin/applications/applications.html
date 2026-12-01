@@ -1,0 +1,268 @@
+
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h2>PlaceX <span>AI</span></h2>
+      <p>ADMIN PANEL</p>
+    </div>
+
+    <nav>
+      <a routerLink="/admin/dashboard">
+        <span>▦</span> Overview
+      </a>
+
+      <a routerLink="/admin/students">
+        <span>🎓</span> Students
+      </a>
+
+      <a routerLink="/admin/recruiters-jobs">
+        <span>🏢</span> Recruiters & Jobs
+      </a>
+
+      <a routerLink="/admin/applications" class="active">
+        <span>📄</span> Applications
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="profile-small">
+        <div class="avatar">PO</div>
+        <div>
+          <strong>Placement Officer</strong>
+          <small>Administrator</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h2>Applications Management</h2>
+        <p>Monitor and manage student placement applications</p>
+      </div>
+
+      <div class="officer-profile">
+        <div class="avatar">PO</div>
+        <div>
+          <strong>Placement Officer</strong>
+          <small>Administrator</small>
+        </div>
+      </div>
+    </header>
+
+    <!-- Statistics -->
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-icon blue">📄</div>
+        <div>
+          <p>Total Applications</p>
+          <h2>{{ totalApplications }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <div>
+          <p>Selected</p>
+          <h2>{{ selectedCount }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">★</div>
+        <div>
+          <p>Shortlisted</p>
+          <h2>{{ shortlistedCount }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">◷</div>
+        <div>
+          <p>Pending Review</p>
+          <h2>{{ pendingCount }}</h2>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Applications Table -->
+    <section class="applications-section">
+
+      <div class="section-heading">
+        <div>
+          <h3>All Applications</h3>
+          <p>View and track student application status</p>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="no-data">
+        {{ errorMessage }}
+
+        <button class="view-btn" (click)="loadApplications()">
+          Retry
+        </button>
+      </div>
+
+      <!-- Search and Filter -->
+      <div class="filters">
+
+        <input type="text"
+               placeholder="Search student, company or position..."
+               [(ngModel)]="searchText">
+
+        <select [(ngModel)]="selectedStatus">
+          <option value="All">All Status</option>
+          <option value="Applied">Applied</option>
+          <option value="Under Review">Under Review</option>
+          <option value="Shortlisted">Shortlisted</option>
+          <option value="Selected">Selected</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="isLoading" class="no-data">
+        Loading applications...
+      </div>
+
+      <!-- Table -->
+      <div class="table-container" *ngIf="!isLoading">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Application ID</th>
+              <th>Student</th>
+              <th>Company</th>
+              <th>Position</th>
+              <th>Applied Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let app of filteredApplications">
+
+              <td>{{ app.id }}</td>
+
+              <td>
+                <strong>{{ app.student }}</strong>
+                <small class="student-id">{{ app.studentId }}</small>
+              </td>
+
+              <td>{{ app.company }}</td>
+
+              <td>{{ app.position }}</td>
+
+              <td>{{ app.appliedDate }}</td>
+
+              <td>
+                <span class="status"
+                      [ngClass]="app.status.toLowerCase().replace(' ', '-')">
+                  {{ app.status }}
+                </span>
+              </td>
+
+              <td>
+                <button class="view-btn"
+                        (click)="viewApplication(app)">
+                  View Details
+                </button>
+              </td>
+
+            </tr>
+
+            <tr *ngIf="filteredApplications.length === 0">
+              <td colspan="7" class="no-data">
+                No applications found.
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+      <div class="table-footer">
+        Showing {{ filteredApplications.length }} applications
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<!-- Application Details Modal -->
+<div class="modal-overlay"
+     *ngIf="selectedApplication"
+     (click)="closeDetails()">
+
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h3>Application Details</h3>
+        <p>{{ selectedApplication.id }}</p>
+      </div>
+
+      <button class="close-btn" (click)="closeDetails()">×</button>
+    </div>
+
+    <div class="details-content">
+
+      <div class="detail-row">
+        <span>Student Name</span>
+        <strong>{{ selectedApplication.student }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Student ID</span>
+        <strong>{{ selectedApplication.studentId }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>CGPA</span>
+        <strong>
+          {{ selectedApplication.cgpa ?? 'Not Available' }}
+        </strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Company</span>
+        <strong>{{ selectedApplication.company }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Position</span>
+        <strong>{{ selectedApplication.position }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Applied Date</span>
+        <strong>{{ selectedApplication.appliedDate }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Application Status</span>
+        <strong>{{ selectedApplication.status }}</strong>
+      </div>
+
+    </div>
+
+    <button class="close-modal" (click)="closeDetails()">
+      Close
+    </button>
+
+  </div>
+</div>

@@ -32,5 +32,27 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./admin/dashboard/dashboard').then(m => m.Dashboard)
   },
-  { path: '**', redirectTo: '' }
+  {
+    path: 'admin/recruiters-jobs',
+    loadComponent: () =>
+      import('./admin/recruiters-jobs/recruiters-jobs')
+        .then(m => m.RecruitersJobs)
+  },
+  {
+    path: 'admin/applications',
+    loadComponent: () =>
+      import('./admin/applications/applications')
+        .then(m => m.Applications)
+  },
+
+
+  {
+    path: 'admin/students',
+    loadComponent: () =>
+      import('./admin/students/students').then(m => m.Students)
+  },
+  {
+    path: '**',
+    redirectTo: ''
+  }
 ];

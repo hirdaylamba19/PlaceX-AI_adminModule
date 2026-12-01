@@ -1,0 +1,414 @@
+
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">PlaceX <span>AI</span></div>
+
+    <div class="sidebar-heading">PLACEMENT MANAGEMENT</div>
+
+    <nav class="nav-menu">
+      <a class="nav-item" routerLink="/admin/dashboard">
+        <span>▦</span> Overview
+      </a>
+
+      <a class="nav-item" routerLink="/admin/students">
+        <span>🎓</span> Students
+      </a>
+
+      <a class="nav-item active" routerLink="/admin/recruiters-jobs">
+        <span>🏢</span> Recruiters & Jobs
+      </a>
+
+      <a class="nav-item" routerLink="/admin/applications">
+        <span>📋</span> Applications
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="officer-avatar">PO</div>
+      <div>
+        <strong>Placement Officer</strong>
+        <small>Administrator</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h2>Recruiters & Jobs</h2>
+        <p>Manage recruiting companies and job opportunities.</p>
+      </div>
+
+      <div class="profile">
+        <div class="profile-avatar">PO</div>
+        <div>
+          <strong>Placement Officer</strong>
+          <small>Administrator</small>
+        </div>
+      </div>
+    </header>
+
+    <section class="dashboard-content">
+
+      <div class="page-heading">
+        <div>
+          <h1>Recruiters & Jobs</h1>
+          <p>Monitor registered companies and their job openings.</p>
+        </div>
+
+        <span class="session-badge">Academic Session 2026-27</span>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="empty-state">
+        {{ errorMessage }}
+        <button class="view-btn" (click)="loadRecruiters(); loadJobs()">
+          Retry
+        </button>
+      </div>
+
+      <!-- Statistics -->
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon">🏢</div>
+          <h3>{{ recruiters.length }}</h3>
+          <p>Total Recruiters</p>
+          <small>Registered companies</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">💼</div>
+          <h3>{{ jobs.length }}</h3>
+          <p>Total Jobs</p>
+          <small>Posted job openings</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <h3>{{ verifiedRecruiters }}</h3>
+          <p>Registered Recruiters</p>
+          <small>Recruiters in the database</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">📢</div>
+          <h3>{{ activeJobs }}</h3>
+          <p>Active Jobs</p>
+          <small>Currently accepting applications</small>
+        </div>
+
+      </div>
+
+      <!-- Tabs -->
+      <div class="section-card">
+
+        <div class="tabs">
+          <button [class.active-tab]="activeTab === 'recruiters'"
+                  (click)="activeTab = 'recruiters'">
+            🏢 Recruiters
+          </button>
+
+          <button [class.active-tab]="activeTab === 'jobs'"
+                  (click)="activeTab = 'jobs'">
+            💼 Jobs
+          </button>
+        </div>
+
+        <!-- Recruiters Section -->
+        <div *ngIf="activeTab === 'recruiters'">
+
+          <div class="section-header">
+            <div>
+              <h2>All Recruiters</h2>
+              <p>Registered companies and their details</p>
+            </div>
+
+            <span class="total-badge">
+              {{ filteredRecruiters.length }} Recruiters
+            </span>
+          </div>
+
+          <div class="filter-bar">
+
+            <input type="text"
+                   placeholder="Search company, email or industry..."
+                   [(ngModel)]="recruiterSearch">
+
+            <select [(ngModel)]="recruiterStatus">
+              <option value="All">All Status</option>
+              <option value="Registered">Registered</option>
+            </select>
+
+          </div>
+
+          <div *ngIf="isLoadingRecruiters" class="empty-state">
+            Loading recruiters...
+          </div>
+
+          <div class="table-wrapper" *ngIf="!isLoadingRecruiters">
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Company Name</th>
+                  <th>Email</th>
+                  <th>Industry / Designation</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                <tr *ngFor="let recruiter of filteredRecruiters">
+
+                  <td>
+                    <strong>{{ recruiter.company }}</strong>
+                  </td>
+
+                  <td>{{ recruiter.email }}</td>
+
+                  <td>{{ recruiter.industry }}</td>
+
+                  <td>
+                    <span class="status registered-status">
+                      {{ recruiter.status }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <button class="view-btn"
+                            (click)="viewRecruiter(recruiter)">
+                      View Details
+                    </button>
+                  </td>
+
+                </tr>
+
+                <tr *ngIf="filteredRecruiters.length === 0">
+                  <td colspan="5" class="empty-state">
+                    No recruiters found.
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+
+          </div>
+        </div>
+
+        <!-- Jobs Section -->
+        <div *ngIf="activeTab === 'jobs'">
+
+          <div class="section-header">
+            <div>
+              <h2>All Job Openings</h2>
+              <p>Jobs posted by registered recruiters</p>
+            </div>
+
+            <span class="total-badge">
+              {{ filteredJobs.length }} Jobs
+            </span>
+          </div>
+
+          <div class="filter-bar">
+
+            <input type="text"
+                   placeholder="Search job title or company..."
+                   [(ngModel)]="jobSearch">
+
+            <select [(ngModel)]="jobStatus">
+              <option value="All">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Closed">Closed</option>
+            </select>
+
+          </div>
+
+          <div *ngIf="isLoadingJobs" class="empty-state">
+            Loading jobs...
+          </div>
+
+          <div class="table-wrapper" *ngIf="!isLoadingJobs">
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Job Role</th>
+                  <th>Package / Salary</th>
+                  <th>Deadline</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                <tr *ngFor="let job of filteredJobs">
+
+                  <td>
+                    <strong>{{ job.company }}</strong>
+                  </td>
+
+                  <td>{{ job.title }}</td>
+
+                  <td>{{ job.package }}</td>
+
+                  <td>{{ job.deadline }}</td>
+
+                  <td>
+                    <span class="status"
+                          [ngClass]="job.status === 'Active'
+                        ? 'active-status'
+                        : 'closed-status'">
+                      {{ job.status }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <button class="view-btn"
+                            (click)="viewJob(job)">
+                      View Details
+                    </button>
+                  </td>
+
+                </tr>
+
+                <tr *ngIf="filteredJobs.length === 0">
+                  <td colspan="6" class="empty-state">
+                    No jobs found.
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Recruiter Details Modal -->
+<div class="modal-overlay"
+     *ngIf="selectedRecruiter"
+     (click)="closeDetails()">
+
+  <div class="modal-card" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Recruiter Details</h2>
+        <p>Company information</p>
+      </div>
+
+      <button class="close-btn" (click)="closeDetails()">×</button>
+    </div>
+
+    <div class="detail-row">
+      <span>Company</span>
+      <strong>{{ selectedRecruiter.company }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Email</span>
+      <strong>{{ selectedRecruiter.email }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Industry / Designation</span>
+      <strong>{{ selectedRecruiter.industry }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Status</span>
+      <strong>{{ selectedRecruiter.status }}</strong>
+    </div>
+
+    <button class="close-modal-btn" (click)="closeDetails()">
+      Close
+    </button>
+
+  </div>
+</div>
+
+<!-- Job Details Modal -->
+<div class="modal-overlay"
+     *ngIf="selectedJob"
+     (click)="closeDetails()">
+
+  <div class="modal-card" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Job Details</h2>
+        <p>Job opening information</p>
+      </div>
+
+      <button class="close-btn" (click)="closeDetails()">×</button>
+    </div>
+
+    <div class="detail-row">
+      <span>Company</span>
+      <strong>{{ selectedJob.company }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Job Role</span>
+      <strong>{{ selectedJob.title }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Salary</span>
+      <strong>{{ selectedJob.package }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Location</span>
+      <strong>{{ selectedJob.location }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Job Type</span>
+      <strong>{{ selectedJob.jobType }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Minimum CGPA</span>
+      <strong>{{ selectedJob.minCGPA }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Required Skills</span>
+      <strong>{{ selectedJob.requiredSkills }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Application Deadline</span>
+      <strong>{{ selectedJob.deadline }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Status</span>
+      <strong>{{ selectedJob.status }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Description</span>
+      <strong>{{ selectedJob.description }}</strong>
+    </div>
+
+    <button class="close-modal-btn" (click)="closeDetails()">
+      Close
+    </button>
+
+  </div>
+</div>

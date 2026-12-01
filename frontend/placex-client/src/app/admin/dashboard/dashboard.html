@@ -1,1 +1,247 @@
-<p>dashboard works!</p>
+
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      PlaceX <span>AI</span>
+    </div>
+
+    <div class="sidebar-heading">
+      PLACEMENT MANAGEMENT
+    </div>
+
+    <nav class="nav-menu">
+      <a class="nav-item active" routerLink="/admin/dashboard">
+        <span>▦</span> Overview
+      </a>
+
+      <a class="nav-item" routerLink="/admin/students">
+        <span>🎓</span> Students
+      </a>
+
+      <a class="nav-item" routerLink="/admin/recruiters-jobs">
+        <span>🏢</span> Recruiters & Jobs
+      </a>
+
+      <a class="nav-item" routerLink="/admin/applications">
+        <span>📋</span> Applications
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="officer-avatar">PO</div>
+      <div>
+        <strong>Placement Officer</strong>
+        <small>Administrator</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div>
+        <h2>Admin Dashboard</h2>
+        <p>Welcome back! Here's your placement overview.</p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="profile">
+          <div class="profile-avatar">PO</div>
+          <div>
+            <strong>Placement Officer</strong>
+            <small>Administrator</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <section class="dashboard-content">
+
+      <div class="page-heading">
+        <div>
+          <h1>Overview</h1>
+          <p>Monitor your campus placement activities.</p>
+        </div>
+
+        <span class="session-badge">
+          Academic Session 2026-27
+        </span>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="stats-grid">
+
+        <div class="stat-card" *ngFor="let stat of stats">
+
+          <div class="stat-top">
+            <span class="stat-icon">{{ stat.icon }}</span>
+            <span class="stat-arrow">↗</span>
+          </div>
+
+          <h3>{{ stat.value | number }}</h3>
+
+          <p class="stat-title">
+            {{ stat.title }}
+          </p>
+
+          <small>{{ stat.change }}</small>
+
+        </div>
+
+      </div>
+
+      <!-- Recent Job Drives -->
+      <div class="section-card">
+
+        <div class="section-header">
+          <div>
+            <h2>Recent Job Drives</h2>
+            <p>Latest recruitment opportunities</p>
+          </div>
+
+          <a class="view-all" routerLink="/admin/recruiters-jobs">
+            View All →
+          </a>
+        </div>
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Position</th>
+                <th>Application Deadline</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let job of jobDrives">
+                <td>
+                  <strong>{{ job.company }}</strong>
+                </td>
+
+                <td>{{ job.position }}</td>
+
+                <td>{{ job.deadline }}</td>
+
+                <td>
+                  <span class="status"
+                        [ngClass]="job.status === 'Active'
+                      ? 'active-status'
+                      : 'closed-status'">
+                    {{ job.status }}
+                  </span>
+                </td>
+              </tr>
+
+              <tr *ngIf="isLoadingJobs">
+                <td colspan="4" class="empty-state">
+                  Loading job drives...
+                </td>
+              </tr>
+
+              <tr *ngIf="!isLoadingJobs && jobError">
+                <td colspan="4" class="empty-state">
+                  Unable to load job drives.
+                  <button type="button" (click)="loadJobs()">Retry</button>
+                </td>
+              </tr>
+
+              <tr *ngIf="!isLoadingJobs && !jobError && jobDrives.length === 0">
+                <td colspan="4" class="empty-state">
+                  No job drives available yet.
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+
+        </div>
+      </div>
+
+      <!-- Recent Applications -->
+      <div class="section-card">
+
+        <div class="section-header">
+          <div>
+            <h2>Recent Applications</h2>
+            <p>Track student application progress</p>
+          </div>
+
+          <a class="view-all" routerLink="/admin/applications">
+            View All →
+          </a>
+        </div>
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Department</th>
+                <th>Company</th>
+                <th>Application Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let app of applications">
+                <td>
+                  <strong>{{ app.name }}</strong>
+                </td>
+
+                <td>{{ app.department }}</td>
+
+                <td>{{ app.company }}</td>
+
+                <td>
+                  <span class="status"
+                        [ngClass]="{
+                      'selected-status': app.status === 'Selected',
+                      'shortlisted-status': app.status === 'Shortlisted',
+                      'applied-status': app.status === 'Applied',
+                      'review-status': app.status === 'Under Review'
+                    }">
+                    {{ app.status }}
+                  </span>
+                </td>
+              </tr>
+
+              <tr *ngIf="isLoadingApplications">
+                <td colspan="4" class="empty-state">
+                  Loading applications...
+                </td>
+              </tr>
+
+              <tr *ngIf="!isLoadingApplications && applicationError">
+                <td colspan="4" class="empty-state">
+                  Unable to load applications.
+                  <button type="button" (click)="loadApplications()">Retry</button>
+                </td>
+              </tr>
+
+              <tr *ngIf="!isLoadingApplications && !applicationError && applications.length === 0">
+                <td colspan="4" class="empty-state">
+                  No applications available yet.
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>

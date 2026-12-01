@@ -1,11 +1,14 @@
 
 <div class="register-page">
+
+  <!-- Sidebar -->
   <aside class="register-side">
     <a routerLink="/" class="brand">PlaceX <span>AI</span></a>
 
     <div class="side-content">
       <span class="eyebrow">BUILD YOUR FUTURE</span>
       <h1>Every great career starts with an opportunity.</h1>
+
       <p>
         Join a smarter placement ecosystem connecting
         students, recruiters and institutions.
@@ -15,10 +18,12 @@
         <span>✦</span>
         AI-powered career recommendations
       </div>
+
       <div class="side-feature">
         <span>✦</span>
         Centralized placement management
       </div>
+
       <div class="side-feature">
         <span>✦</span>
         Transparent application tracking
@@ -28,8 +33,11 @@
     <small>PlaceX AI · Smart Campus Placement Platform</small>
   </aside>
 
+  <!-- Main Content -->
   <main class="register-main">
+
     <div class="register-card">
+
       <a routerLink="/" class="mobile-brand">PlaceX <span>AI</span></a>
 
       <div class="heading">
@@ -38,6 +46,7 @@
         <p>Join PlaceX AI and start your journey.</p>
       </div>
 
+      <!-- Role Selector -->
       <div class="role-selector">
         <button type="button"
                 [class.active]="role === 'Student'"
@@ -53,6 +62,7 @@
       </div>
 
       <form (ngSubmit)="onRegister()" #registerForm="ngForm">
+
         <div class="field">
           <label>Full Name</label>
           <input type="text"
@@ -74,6 +84,7 @@
         </div>
 
         @if (role === 'Student') {
+
         <div class="section-label">ACADEMIC DETAILS</div>
 
         <div class="field">
@@ -116,6 +127,7 @@
         }
 
         @if (role === 'Recruiter') {
+
         <div class="section-label">COMPANY DETAILS</div>
 
         <div class="field">
@@ -158,18 +170,21 @@
                  required>
         </div>
 
-        <p class="message"
-           [class.success]="messageType === 'success'"
-           [class.error]="messageType === 'error'"
-           *ngIf="message">
+        <!-- Error Message -->
+        <p class="message error"
+           *ngIf="message && messageType === 'error'">
           {{ message }}
         </p>
 
+        <!-- Submit Button -->
         <button type="submit"
                 class="submit-btn"
-                [disabled]="registerForm.invalid">
-          Create {{ role }} Account →
+                [disabled]="isLoading">
+
+          {{ isLoading ? 'Creating Account...' : 'Create ' + role + ' Account →' }}
+
         </button>
+
       </form>
 
       <p class="login-text">
@@ -178,6 +193,30 @@
       </p>
 
       <a routerLink="/" class="back-link">← Back to Home</a>
+
     </div>
   </main>
+
+  <!-- SUCCESS POPUP -->
+  <div class="success-overlay"
+       *ngIf="message && messageType === 'success'">
+
+    <div class="success-popup">
+
+      <div class="success-icon">✓</div>
+
+      <h2>Account Created Successfully!</h2>
+
+      <p>
+        Your {{ role }} account has been registered successfully.
+        You can now log in to PlaceX AI.
+      </p>
+
+      <a routerLink="/login" class="success-login-btn">
+        Go to Login →
+      </a>
+
+    </div>
+  </div>
+
 </div>

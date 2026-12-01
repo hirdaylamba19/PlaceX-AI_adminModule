@@ -1,0 +1,292 @@
+
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div class="brand">PlaceX <span>AI</span></div>
+
+    <div class="sidebar-heading">PLACEMENT MANAGEMENT</div>
+
+    <nav class="nav-menu">
+      <a class="nav-item" routerLink="/admin/dashboard">
+        <span>▦</span> Overview
+      </a>
+
+      <a class="nav-item active">
+        <span>🎓</span> Students
+      </a>
+
+      <a class="nav-item" routerLink="/admin/recruiters-jobs">
+        <span>🏢</span> Recruiters & Jobs
+      </a>
+
+      <a class="nav-item" routerLink="/admin/applications">
+        <span>📋</span> Applications
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="officer-avatar">PO</div>
+      <div>
+        <strong>Placement Officer</strong>
+        <small>Administrator</small>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+
+      <div>
+        <h2>Student Management</h2>
+        <p>Manage and monitor registered students.</p>
+      </div>
+
+      <div class="profile">
+        <div class="profile-avatar">PO</div>
+        <div>
+          <strong>Placement Officer</strong>
+          <small>Administrator</small>
+        </div>
+      </div>
+
+    </header>
+
+    <!-- Dashboard Content -->
+    <section class="dashboard-content">
+
+      <div class="page-heading">
+        <div>
+          <h1>Students</h1>
+          <p>View and manage all registered students.</p>
+        </div>
+
+        <span class="session-badge">
+          Academic Session 2026-27
+        </span>
+      </div>
+
+      <!-- Loading Message -->
+      <div *ngIf="isLoading" class="empty-state">
+        Loading student records...
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="empty-state">
+        {{ errorMessage }}
+        <button class="view-btn" (click)="loadStudents()">
+          Retry
+        </button>
+      </div>
+
+      <!-- Statistics -->
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon">🎓</div>
+          <h3>{{ students.length }}</h3>
+          <p>Total Students</p>
+          <small>Registered students</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <h3>{{ placedCount }}</h3>
+          <p>Placed Students</p>
+          <small>Successfully placed</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">⏳</div>
+          <h3>{{ notPlacedCount }}</h3>
+          <p>Not Placed</p>
+          <small>Seeking opportunities</small>
+        </div>
+
+      </div>
+
+      <!-- Student Table -->
+      <div class="section-card">
+
+        <div class="section-header">
+          <div>
+            <h2>All Students</h2>
+            <p>Student registration and placement records</p>
+          </div>
+
+          <span class="total-badge">
+            {{ filteredStudents.length }} Students
+          </span>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="filter-bar">
+
+          <input type="text"
+                 placeholder="Search by student name, email or ID..."
+                 [(ngModel)]="searchText" />
+
+          <select [(ngModel)]="selectedDepartment">
+            <option value="All">All Departments</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Mechanical">Mechanical</option>
+            <option value="Electrical">Electrical</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <select [(ngModel)]="selectedStatus">
+            <option value="All">All Status</option>
+            <option value="Placed">Placed</option>
+            <option value="Not Placed">Not Placed</option>
+            <option value="Not Updated">Not Updated</option>
+          </select>
+
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Student Name</th>
+                <th>Department</th>
+                <th>Email</th>
+                <th>CGPA</th>
+                <th>Placement Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let student of filteredStudents">
+
+                <td>
+                  <strong>{{ student.id }}</strong>
+                </td>
+
+                <td>{{ student.name }}</td>
+
+                <td>{{ student.department }}</td>
+
+                <td>{{ student.email }}</td>
+
+                <td>
+                  {{ student.cgpa !== null ? student.cgpa : 'Not Provided' }}
+                </td>
+
+                <td>
+                  <span class="status"
+                        [ngClass]="
+                      student.status === 'Placed'
+                        ? 'placed-status'
+                        : 'pending-status'
+                    ">
+                    {{ student.status }}
+                  </span>
+                </td>
+
+                <td>
+                  <button class="view-btn"
+                          (click)="viewStudent(student)">
+                    View Details
+                  </button>
+                </td>
+
+              </tr>
+
+              <tr *ngIf="!isLoading && !errorMessage && filteredStudents.length === 0">
+                <td colspan="7" class="empty-state">
+                  No students found.
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<!-- Student Details Modal -->
+<div class="modal-overlay"
+     *ngIf="selectedStudent"
+     (click)="closeDetails()">
+
+  <div class="modal-card"
+       (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Student Details</h2>
+        <p>Student information</p>
+      </div>
+
+      <button class="close-btn" (click)="closeDetails()">
+        ×
+      </button>
+    </div>
+
+    <div class="detail-row">
+      <span>Student ID</span>
+      <strong>{{ selectedStudent.id }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Name</span>
+      <strong>{{ selectedStudent.name }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Department</span>
+      <strong>{{ selectedStudent.department }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Email</span>
+      <strong>{{ selectedStudent.email }}</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>CGPA</span>
+      <strong>
+        {{ selectedStudent.cgpa !== null ? selectedStudent.cgpa : 'Not Provided' }}
+      </strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Graduation Year</span>
+      <strong>
+        {{ selectedStudent.graduationYear || 'Not Provided' }}
+      </strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Placement Status</span>
+      <strong>{{ selectedStudent.status }}</strong>
+    </div>
+
+    <button class="close-modal-btn" (click)="closeDetails()">
+      Close
+    </button>
+
+  </div>
+
+</div>
